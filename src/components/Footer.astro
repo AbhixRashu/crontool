@@ -28,36 +28,35 @@ const cols = [
 ];
 ---
 
-<footer class="border-t border-neutral-700/40 bg-[#070b12]/80 backdrop-blur-xl">
+<footer class="border-t border-neutral-800 bg-white/80 backdrop-blur-xl">
   <div class="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
     <div>
       <a href="/" class="flex items-center gap-2">
         <svg viewBox="0 0 32 32" class="h-7 w-7" aria-hidden="true">
           <defs>
             <linearGradient id="foot-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#1a76ff" />
-              <stop offset="1" stop-color="#57a0ff" />
+              <stop offset="0" stop-color="#7e6bfd" />
+              <stop offset="1" stop-color="#619cfe" />
             </linearGradient>
           </defs>
           <rect width="32" height="32" rx="8" fill="url(#foot-grad)" />
           <path d="M16 9.5 9.5 17h5L13 22.5 22.5 14h-5l2-4.5z" fill="#ffffff" />
         </svg>
-        <span class="text-base font-bold text-neutral-100">
+        <span class="text-base font-bold text-neutral-900">
           Cron<span class="gradient-text">Tools</span>
         </span>
       </a>
       <p class="mt-3 text-sm leading-relaxed text-neutral-500">
         Free cron expression generator and explainer. Everything runs in your browser —
         no cookies, no tracking, no data collected.
-      </p>
-    </div>
+      </p>    </div>
     {cols.map((col) => (
       <nav aria-label={col.title}>
         <h3 class="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-500">{col.title}</h3>
         <ul class="space-y-2">
           {col.links.map((l) => (
             <li>
-              <a href={l.href} class="text-sm text-neutral-400 transition-colors hover:text-[#8ab0ff]">
+              <a href={l.href} class="text-sm text-neutral-500 transition-colors hover:text-[#6a55f5]">
                 {l.label}
               </a>
             </li>
@@ -66,7 +65,7 @@ const cols = [
       </nav>
     ))}
   </div>
-  <div class="border-t border-neutral-700/40">
+  <div class="border-t border-neutral-800">
     <div class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-neutral-500 sm:flex-row sm:px-6">
       <p>© {year} CronTools. All rights reserved.</p>
       <p>Built with Astro · Deployed on Vercel · Runs 100% client-side</p>

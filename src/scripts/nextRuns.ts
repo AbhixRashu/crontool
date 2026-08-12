@@ -24,7 +24,7 @@ export function renderNextRuns(el: RunsContainer, cron: string, count = 5): void
     li.className = 'result-row';
     const time = document.createElement('time');
     time.setAttribute('datetime', r.toISOString());
-    time.className = 'font-mono text-sm text-neutral-200 tabular-nums';
+    time.className = 'font-mono text-sm text-neutral-800 tabular-nums';
     time.textContent = formatRunTime(r);
     li.appendChild(time);
     el.appendChild(li);

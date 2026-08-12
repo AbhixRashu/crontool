@@ -91,10 +91,10 @@ const examples = [
   <section class="pt-10 pb-12 sm:pt-14 sm:pb-16">
     <div class="max-w-3xl">
       <p class="eyebrow animate-fade-up">Learn cron</p>
-      <h1 class="animate-fade-up mt-4 text-3xl font-bold tracking-tight text-neutral-100 sm:text-5xl">
+      <h1 class="animate-fade-up mt-4 text-3xl font-bold tracking-tight text-neutral-900 sm:text-5xl">
         Complete guide to <span class="gradient-text">cron syntax</span>
       </h1>
-      <p class="animate-fade-up mt-4 text-base leading-relaxed text-neutral-400 sm:text-lg">
+      <p class="animate-fade-up mt-4 text-base leading-relaxed text-neutral-500 sm:text-lg">
         A cron expression is a short string that tells a scheduler <em>when</em> to run a job. This guide walks
         through every field and every special character — <code class="font-mono">*</code>,
         <code class="font-mono">/</code>, <code class="font-mono">-</code> and <code class="font-mono">,</code> —
@@ -106,9 +106,9 @@ const examples = [
   <section class="glass-card mb-8 p-6">
     <label class="field-label mb-2.5">Try it — a sample expression</label>
     <CronDisplay cron="*/15 9-17 * * 1-5" />
-    <p class="mt-4 text-sm text-neutral-400">
-      That reads “every 15 minutes, between 9 AM and 5 PM, Monday to Friday”. Change any part of it with the
-      <a href="/" class="text-[#8ab0ff] underline underline-offset-2">cron builder</a> on the homepage.
+    <p class="mt-4 text-sm text-neutral-500">
+      That reads "every 15 minutes, between 9 AM and 5 PM, Monday to Friday". Change any part of it with the
+      <a href="/" class="text-[#6a55f5] underline underline-offset-2">cron builder</a> on the homepage.
     </p>
     <div class="mt-4">
       <NextRuns cron="*/15 9-17 * * 1-5" />
@@ -216,8 +216,8 @@ const examples = [
         <tbody>
           {examples.map((e) => (
             <tr>
-              <td class="whitespace-nowrap font-mono text-[#8ab0ff]">{e.cron}</td>
-              <td class="text-neutral-400">{e.desc}</td>
+              <td class="whitespace-nowrap font-mono text-[#6a55f5]">{e.cron}</td>
+              <td class="text-neutral-500">{e.desc}</td>
             </tr>
           ))}
         </tbody>
@@ -321,8 +321,8 @@ const examples = [
       {PATTERNS.map((t) => (
         <a href={t.path} class="glass-card group block p-6">
           <div class="flex items-center justify-between gap-3">
-            <h3 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#8ab0ff]">{t.label}</h3>
-            <code class="shrink-0 rounded-lg border border-neutral-700/60 bg-[#0a101d] px-2.5 py-1 font-mono text-xs text-[#c6e0ff]">
+            <h3 class="text-lg font-bold text-neutral-900 transition-colors group-hover:text-[#6a55f5]">{t.label}</h3>
+            <code class="shrink-0 rounded-lg border border-neutral-700 bg-white px-2.5 py-1 font-mono text-xs text-[#6a55f5]">
               {t.cron}
             </code>
           </div>

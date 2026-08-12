@@ -39,10 +39,10 @@ const breadcrumb = {
   <section class="pt-10 pb-12 sm:pt-16 sm:pb-16">
     <div class="max-w-3xl">
       <p class="eyebrow animate-fade-up">Cron generator &amp; explainer</p>
-      <h1 class="animate-fade-up mt-4 text-4xl font-extrabold tracking-tight text-neutral-100 sm:text-6xl">
+      <h1 class="animate-fade-up mt-4 text-4xl font-extrabold tracking-tight text-neutral-900 sm:text-6xl">
         Build and decode <span class="gradient-text-glow">cron expressions</span> in seconds
       </h1>
-      <p class="animate-fade-up mt-5 max-w-2xl text-base leading-relaxed text-neutral-400 sm:text-lg">
+      <p class="animate-fade-up mt-5 max-w-2xl text-base leading-relaxed text-neutral-500 sm:text-lg">
         Pick your schedule in the visual builder, paste any expression to translate it into plain English,
         and preview the next 5 run times — all calculated in your browser. No sign-up, no server, no cost.
       </p>
@@ -51,9 +51,9 @@ const breadcrumb = {
 
   <CronBuilder />
 
-  <section id="patterns" class="mt-16 scroll-mt-24 border-t border-neutral-800/60 pt-14">
+  <section id="patterns" class="mt-16 scroll-mt-24 border-t border-neutral-800 pt-14">
     <p class="eyebrow">Popular schedules</p>
-    <h2 class="mt-4 text-2xl font-bold tracking-tight text-neutral-100">Cron expressions people search for</h2>
+    <h2 class="mt-4 text-2xl font-bold tracking-tight text-neutral-900">Cron expressions people search for</h2>
     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-500">
       Dedicated pages for the most common cron patterns, each with the exact expression, a plain-English
       explanation and live next run times.
@@ -62,13 +62,13 @@ const breadcrumb = {
       {PATTERNS.map((t) => (
         <a href={t.path} class="glass-card group block p-6">
           <div class="flex items-center justify-between gap-3">
-            <h3 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#8ab0ff]">{t.label}</h3>
-            <code class="shrink-0 rounded-lg border border-neutral-700/60 bg-[#0a101d] px-2.5 py-1 font-mono text-xs text-[#c6e0ff]">
+            <h3 class="text-lg font-bold text-neutral-900 transition-colors group-hover:text-[#6a55f5]">{t.label}</h3>
+            <code class="shrink-0 rounded-lg border border-neutral-700 bg-white px-2.5 py-1 font-mono text-xs text-[#6a55f5]">
               {t.cron}
             </code>
           </div>
           <p class="mt-2 text-sm leading-relaxed text-neutral-500">{t.blurb}</p>
-          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#8ab0ff]">
+          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#6a55f5]">
             Open pattern
             <svg viewBox="0 0 24 24" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14M12 5l7 7-7 7" />
@@ -79,16 +79,16 @@ const breadcrumb = {
     </div>
   </section>
 
-  <section class="mt-16 border-t border-neutral-800/60 pt-14">
+  <section class="mt-16 border-t border-neutral-800 pt-14">
     <div class="grid gap-6 sm:grid-cols-2">
       <a href="/guide" class="glass-card group block p-6">
-        <h2 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#8ab0ff]">Complete guide to cron syntax</h2>
+        <h2 class="text-lg font-bold text-neutral-900 transition-colors group-hover:text-[#6a55f5]">Complete guide to cron syntax</h2>
         <p class="mt-1.5 text-sm leading-relaxed text-neutral-500">
           Every field, every special character — *, /, -, , — explained with examples. Learn cron in one read.
         </p>
       </a>
       <a href="/crontab-vs-cron" class="glass-card group block p-6">
-        <h2 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#8ab0ff]">Crontab vs cron expressions</h2>
+        <h2 class="text-lg font-bold text-neutral-900 transition-colors group-hover:text-[#6a55f5]">Crontab vs cron expressions</h2>
         <p class="mt-1.5 text-sm leading-relaxed text-neutral-500">
           The crontab file and the cron schedule string are different things. Here's how they fit together.
         </p>
