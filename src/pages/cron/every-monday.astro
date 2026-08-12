@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PatternHero from '../../components/PatternHero.astro';
+import PatternExtras from '../../components/PatternExtras.astro';
+import { patternBySlug } from '../../lib/patterns';
+import { SITE } from '../../consts';
+
+const pattern = patternBySlug('every-monday')!;
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Every Monday', item: `${SITE.url}/cron/every-monday` },
+  ],
+};
+---
+
+<BaseLayout title={pattern.title} description={pattern.description} jsonLd={breadcrumb}>
+  <PatternHero
+    pattern={pattern}
+    intro="0 9 * * 1 runs a job at 9:00 AM every Monday. The last field is the key — here is how the day-of-week syntax works and when the next runs fire."
+  />
+
+  <section class="prose-muted mt-12">
+    <h2>How 0 9 * * 1 works</h2>
+    <p>
+      In the five-field cron format — <strong>minute, hour, day of month, month, day of week</strong> —
+      the schedule <code>0 9 * * 1</code> is:
+    </p>
+    <ul>
+      <li><code>0</code> — at minute zero.</li>
+      <li><code>9</code> — at hour 9, i.e. 9:00 AM.</li>
+      <li>First <code>*</code> — every day of the month.</li>
+      <li>Second <code>*</code> — every month.</li>
+      <li><code>1</code> — only on Monday (weekdays are numbered <strong>0–6 where 0 = Sunday and 1 = Monday</strong>).</li>
+    </ul>
+    <p>
+      The run happens at 9 AM on Monday, and then not again until the following Monday — a true weekly
+      schedule. Cron numbers the week with Sunday at position 0, so Monday is <code>1</code>, Tuesday
+      <code>2</code>, and so on through Saturday <code>6</code>. The numeric aliases
+      <code>MON</code>, <code>TUE</code>, <code>WED</code>, <code>THU</code>, <code>FRI</code>,
+      <code>SAT</code>, <code>SUN</code> also work in most implementations, so <code>0 9 * * MON</code>
+      is exactly equivalent.
+    </p>
+
+    <h2>Typical Monday jobs</h2>
+    <p>
+      Weekly schedules are natural for reporting and housekeeping that only makes sense once a week: weekly
+      digests, sprint report generation, code-signing certificate renewals, archive compaction, and
+      “monday morning” syncs that pull data from partner systems. Running at 9 AM Monday (rather than
+      midnight Sunday) means the job lands after the weekend has fully settled and within core hours when
+      engineers are awake to notice failures.
+    </p>
+
+    <h2>Day-of-month vs day-of-week gotcha</h2>
+    <p>
+      When <em>both</em> the day-of-month and day-of-week fields are restricted, most cron daemons run the
+      job when <strong>either</strong> matches (an OR), which surprises many people. In
+      <code>0 9 * * 1</code> the day-of-month field is <code>*</code> (unrestricted), so that ambiguity
+      never arises — Mondays only, nothing else. For the same reason the schedule ignores 31-day months and
+      leap years completely; every week has exactly one Monday.
+    </p>
+    <p>
+      To broaden the pattern, the same day-of-week field powers
+      <a href="/cron/weekdays-only">the weekday range <code>1-5</code> (Mon–Fri)</a> and
+      <a href="/cron/every-sunday">Sunday (<code>0</code>)</a>. To make it monthly instead of weekly, see the
+      <a href="/cron/first-day-of-month">first-day-of-month schedule</a>. Every field is explained in the
+      <a href="/guide">complete cron guide</a>.
+    </p>
+  </section>
+
+  <PatternExtras pattern={pattern} related={['every-sunday', 'weekdays-only', 'every-day-at-midnight']} />
+</BaseLayout>

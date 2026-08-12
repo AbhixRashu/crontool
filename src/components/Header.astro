@@ -1,0 +1,72 @@
+---
+const links = [
+  { href: '/', label: 'Builder' },
+  { href: '/#patterns', label: 'Patterns' },
+  { href: '/guide', label: 'Guide' },
+  { href: '/crontab-vs-cron', label: 'Crontab vs Cron' },
+];
+const current = Astro.url.pathname;
+const isActive = (href: string) => href.startsWith('/#') ? current === '/' : current === href;
+---
+
+<header class="sticky top-0 z-40 border-b border-neutral-700/40 bg-[#070b12]/80 backdrop-blur-xl">
+  <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a href="/" class="group flex items-center gap-2.5" aria-label="CronTools home">
+      <svg viewBox="0 0 32 32" class="h-8 w-8" aria-hidden="true">
+        <defs>
+          <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#1a76ff" />
+            <stop offset="1" stop-color="#57a0ff" />
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="8" fill="url(#logo-grad)" />
+        <path d="M16 9.5 9.5 17h5L13 22.5 22.5 14h-5l2-4.5z" fill="#ffffff" />
+      </svg>
+      <span class="text-lg font-bold tracking-tight text-neutral-100">
+        Cron<span class="gradient-text">Tools</span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Primary">
+      {links.map((l) => (
+        <a
+          href={l.href}
+          class:list={[
+            'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+            isActive(l.href)
+              ? 'bg-[#1a76ff] text-white'
+              : 'text-neutral-400 hover:bg-white/5 hover:text-neutral-100',
+          ]}
+        >
+          {l.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="hidden items-center gap-3 md:flex">
+      <a href="/#build" class="btn btn-gradient px-4 py-2 text-sm">Build a schedule</a>
+    </div>
+
+    <details class="relative md:hidden" id="mobile-menu">
+      <summary class="btn btn-ghost h-10 w-10 cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label="Toggle menu">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </summary>
+      <div class="glass-card absolute right-0 top-12 w-56 p-2">
+        {links.map((l) => (
+          <a
+            href={l.href}
+            class:list={[
+              'block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+              isActive(l.href) ? 'bg-[#1a76ff] text-white' : 'text-neutral-300 hover:bg-white/5 hover:text-white',
+            ]}
+          >
+            {l.label}
+          </a>
+        ))}
+        <a href="/#build" class="btn btn-gradient mt-2 w-full px-4 py-2.5 text-sm">Build a schedule</a>
+      </div>
+    </details>
+  </div>
+</header>

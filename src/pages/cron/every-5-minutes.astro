@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PatternHero from '../../components/PatternHero.astro';
+import PatternExtras from '../../components/PatternExtras.astro';
+import { patternBySlug } from '../../lib/patterns';
+import { SITE } from '../../consts';
+
+const pattern = patternBySlug('every-5-minutes')!;
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Every 5 minutes', item: `${SITE.url}/cron/every-5-minutes` },
+  ],
+};
+---
+
+<BaseLayout title={pattern.title} description={pattern.description} jsonLd={breadcrumb}>
+  <PatternHero
+    pattern={pattern}
+    intro="The cron expression for runs every 5 minutes is a one-line schedule you can drop straight into your crontab — this page breaks it down field by field and shows the next five run times."
+  />
+
+  <section class="prose-muted mt-12">
+    <h2>What does */5 * * * * mean?</h2>
+    <p>
+      In a standard 5-field cron expression, the fields are
+      <strong>minute, hour, day of month, month, and day of week</strong>. Reading
+      <code>*/5 * * * *</code> from left to right:
+    </p>
+    <ul>
+      <li><code>*/5</code> in the minute field means “every 5 minutes” — the step syntax runs at 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50 and 55.</li>
+      <li>The first <code>*</code> (hour) means every hour of the day.</li>
+      <li>The second <code>*</code> (day of month) means every day.</li>
+      <li>The third <code>*</code> (month) means every month.</li>
+      <li>The final <code>*</code> (day of week) means every day of the week.</li>
+    </ul>
+    <p>
+      Because nothing is restricted beyond the minute field, the job wakes up 288 times a day —
+      exactly 12 runs per hour, 24 hours a day, 7 days a week. On some systems you will also see
+      <code>*/5 * * * *</code> written with a leading zero as <code>0-59/5 * * * *</code>, which means the same thing.
+    </p>
+
+    <h2>Common uses for a 5-minute schedule</h2>
+    <p>
+      A five-minute cadence is one of the most popular schedules for monitoring and data pipelines.
+      Operations teams use <code>*/5 * * * *</code> for lightweight health checks that poll a service
+      and alert when it goes down, for scraping an external API and caching the result, and for rolling
+      up metrics before they age out.
+    </p>
+    <p>
+      RDBMS users commonly pair it with <code>REFRESH MATERIALIZED VIEW</code> — running every five minutes
+      keeps summary tables fresh without hammering the source. It is also the sweet spot for free-tier
+      schedulers with a “minimum interval” limit, where you want freshness without paying for per-minute runs.
+    </p>
+
+    <h2>Variations worth knowing</h2>
+    <p>
+      If 5 minutes feels too eager, the same step syntax scales to any interval:
+      <a href="/cron/every-15-minutes">every 15 minutes is <code>*/15 * * * *</code></a>.
+      To run only during business hours you add an hour restriction, e.g.
+      <code>*/5 9-17 * * 1-5</code> — that is every 5 minutes between 9 AM and 5:59 PM on
+      <a href="/cron/weekdays-only">weekdays only</a>. To restrict the hour while keeping the five-minute
+      cadence, see the field meanings in the <a href="/guide">complete cron syntax guide</a>.
+    </p>
+    <p>
+      One gotcha: cron does not branch on seconds. A five-minute schedule fires on the five-minute marks,
+      not five minutes after the system starts, and there is no second field in the standard 5-field format.
+    </p>
+  </section>
+
+  <PatternExtras pattern={pattern} related={['every-15-minutes', 'every-hour', 'weekdays-only']} />
+</BaseLayout>

@@ -1,0 +1,75 @@
+---
+import { PATTERNS } from '../lib/patterns';
+
+const year = new Date().getFullYear();
+const cols = [
+  {
+    title: 'Cron patterns',
+    links: PATTERNS.map((p) => ({ href: p.path, label: p.label })),
+  },
+  {
+    title: 'Learn',
+    links: [
+      { href: '/guide', label: 'Complete cron syntax guide' },
+      { href: '/crontab-vs-cron', label: 'Crontab vs cron expressions' },
+      { href: '/', label: 'Cron builder & explainer' },
+    ],
+  },
+  {
+    title: 'Popular schedules',
+    links: [
+      { href: '/cron/every-hour', label: 'Every hour' },
+      { href: '/cron/every-monday', label: 'Every Monday' },
+      { href: '/cron/weekdays-only', label: 'Weekdays only' },
+      { href: '/cron/first-day-of-month', label: 'First day of month' },
+      { href: '/cron/every-sunday', label: 'Every Sunday' },
+    ],
+  },
+];
+---
+
+<footer class="border-t border-neutral-700/40 bg-[#070b12]/80 backdrop-blur-xl">
+  <div class="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+    <div>
+      <a href="/" class="flex items-center gap-2">
+        <svg viewBox="0 0 32 32" class="h-7 w-7" aria-hidden="true">
+          <defs>
+            <linearGradient id="foot-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1a76ff" />
+              <stop offset="1" stop-color="#57a0ff" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="8" fill="url(#foot-grad)" />
+          <path d="M16 9.5 9.5 17h5L13 22.5 22.5 14h-5l2-4.5z" fill="#ffffff" />
+        </svg>
+        <span class="text-base font-bold text-neutral-100">
+          Cron<span class="gradient-text">Tools</span>
+        </span>
+      </a>
+      <p class="mt-3 text-sm leading-relaxed text-neutral-500">
+        Free cron expression generator and explainer. Everything runs in your browser —
+        no cookies, no tracking, no data collected.
+      </p>
+    </div>
+    {cols.map((col) => (
+      <nav aria-label={col.title}>
+        <h3 class="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-500">{col.title}</h3>
+        <ul class="space-y-2">
+          {col.links.map((l) => (
+            <li>
+              <a href={l.href} class="text-sm text-neutral-400 transition-colors hover:text-[#8ab0ff]">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="border-t border-neutral-700/40">
+    <div class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-neutral-500 sm:flex-row sm:px-6">
+      <p>© {year} CronTools. All rights reserved.</p>
+      <p>Built with Astro · Deployed on Vercel · Runs 100% client-side</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for does not exist." noindex>
+  <section class="py-20 text-center">
+    <p class="eyebrow mx-auto w-fit">404</p>
+    <h1 class="mt-4 text-4xl font-bold tracking-tight text-neutral-100">Page not found</h1>
+    <p class="mx-auto mt-4 max-w-md text-neutral-400">
+      The page you were looking for doesn't exist. It may have moved — try the cron builder or one of the popular
+      pattern pages.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a href="/" class="btn btn-gradient px-6 py-3 text-sm">Cron builder</a>
+      <a href="/guide" class="btn btn-ghost px-6 py-3 text-sm">Cron guide</a>
+    </div>
+  </section>
+</BaseLayout>

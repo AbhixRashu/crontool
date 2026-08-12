@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PatternHero from '../../components/PatternHero.astro';
+import PatternExtras from '../../components/PatternExtras.astro';
+import { patternBySlug } from '../../lib/patterns';
+import { SITE } from '../../consts';
+
+const pattern = patternBySlug('every-15-minutes')!;
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Every 15 minutes', item: `${SITE.url}/cron/every-15-minutes` },
+  ],
+};
+---
+
+<BaseLayout title={pattern.title} description={pattern.description} jsonLd={breadcrumb}>
+  <PatternHero
+    pattern={pattern}
+    intro="*/15 * * * * is the cron expression that fires four times per hour. Here is exactly what each field controls and when the next runs will happen."
+  />
+
+  <section class="prose-muted mt-12">
+    <h2>Reading */15 * * * *</h2>
+    <p>
+      A cron expression has five fields: <strong>minute, hour, day of month, month, day of week</strong>.
+      The schedule <code>*/15 * * * *</code> sets only the minute field and leaves everything else open:
+    </p>
+    <ul>
+      <li><code>*/15</code> — the “step” syntax. Starting at minute 0 it takes every 15th minute: 0, 15, 30 and 45 past the hour.</li>
+      <li>First <code>*</code> — every hour of the day.</li>
+      <li>Second <code>*</code> — every day of the month.</li>
+      <li>Third <code>*</code> — every month of the year.</li>
+      <li>Fourth <code>*</code> — every day of the week.</li>
+    </ul>
+    <p>
+      The result is 96 runs per day, on the quarter-hour. Because the day-of-month and day-of-week fields
+      are both stars, there is no interplay between them — every calendar day qualifies, all year round.
+    </p>
+
+    <h2>Why quarter-hour frequency?</h2>
+    <p>
+      Fifteen minutes is a natural middle ground between fast feedback and server load. Many MLOps and
+      ETL pipelines re-score a small model or sync deltas on this cadence; trading dashboards refresh quotes;
+      and observability stacks send a “synthetic heartbeat” every 15 minutes to prove the pipeline is alive.
+      Some rate-limited SaaS APIs only allow a few requests per minute, and <code>*/15 * * * *</code> keeps
+      integrations comfortably under those quotas while staying fresh.
+    </p>
+
+    <h2>Common variations</h2>
+    <p>
+      To halve the cadence you can write <a href="/cron/every-5-minutes"><code>*/5 * * * *</code> for every 5 minutes</a>.
+      To run only at the top of each hour instead of four times an hour, switch the minute field to
+      <code>0 * * * *</code> — see <a href="/cron/every-hour">the every-hour page</a>.
+      You can also restrict the window with hour and weekday ranges, like
+      <code>*/15 9-17 * * 1-5</code> for <a href="/cron/weekdays-only">weekdays during business hours</a>.
+    </p>
+    <p>
+      Note that <code>*/15</code> always anchors to the top of the hour (minute 0). If you need runs at
+      minutes 5, 20, 35, 50 instead, write <code>5/15 * * * *</code> — that syntax says “start at minute 5,
+      step by 15.” Both are explained in the <a href="/guide">complete cron guide</a>.
+    </p>
+  </section>
+
+  <PatternExtras pattern={pattern} related={['every-5-minutes', 'every-hour', 'every-day-at-midnight']} />
+</BaseLayout>

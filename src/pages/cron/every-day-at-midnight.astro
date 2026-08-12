@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PatternHero from '../../components/PatternHero.astro';
+import PatternExtras from '../../components/PatternExtras.astro';
+import { patternBySlug } from '../../lib/patterns';
+import { SITE } from '../../consts';
+
+const pattern = patternBySlug('every-day-at-midnight')!;
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Every day at midnight', item: `${SITE.url}/cron/every-day-at-midnight` },
+  ],
+};
+---
+
+<BaseLayout title={pattern.title} description={pattern.description} jsonLd={breadcrumb}>
+  <PatternHero
+    pattern={pattern}
+    intro="0 0 * * * is the classic “run once a day at 12:00 AM” schedule. See what each field does and when the next five runs occur."
+  />
+
+  <section class="prose-muted mt-12">
+    <h2>Decoding 0 0 * * *</h2>
+    <p>
+      The fields of a cron expression are <strong>minute, hour, day of month, month, day of week</strong>.
+      <code>0 0 * * *</code> pins the time of day and leaves the dates completely open:
+    </p>
+    <ul>
+      <li><code>0</code> (minute) — at minute zero.</li>
+      <li><code>0</code> (hour) — at hour zero, i.e. 12:00 AM / midnight in the system's local timezone.</li>
+      <li>First <code>*</code> — every day of the month.</li>
+      <li>Second <code>*</code> — every month.</li>
+      <li>Third <code>*</code> — every day of the week.</li>
+    </ul>
+    <p>
+      The job therefore runs once per calendar day. Because the fields use 24-hour time internally,
+      hour <code>0</code> means midnight; 12-hour notation is not used. A handy mental check: the first
+      two fields together <code>HH MM</code> are “what time”, and the last three are “which days”.
+    </p>
+
+    <h2>Why midnight runs are a trap</h2>
+    <p>
+      New cron users pick <code>0 0 * * *</code> because “start of day” sounds clean — and it is the
+      default <code>cron.daily</code> slot on most systems. But midnight has a real cost: a batch of
+      thousands of servers all starting their daily jobs at 00:00 produces a thundering herd of backups,
+      ETL loads and report queries at the same instant. Teams commonly shift to
+      <code>30 1 * * *</code> or <code>45 2 * * *</code> to run “in the small hours” without the stampede.
+    </p>
+    <p>
+      Timezone matters as much as the clock. On a server set to UTC, <code>0 0 * * *</code> fires when
+      your local wall clock reads “night” in whatever timezone the users live in. Many organizations pin
+      the cron daemon to a canonical timezone (usually UTC) and translate schedules mentally from local time.
+    </p>
+
+    <h2>Related daily patterns</h2>
+    <p>
+      A daily schedule is easy to reshape. Add a weekday range to skip the weekend:
+      <code>0 0 * * 1-5</code> runs weekday midnights, and the <a href="/cron/weekdays-only">weekdays-only
+      page</a> explains the syntax. Want “daily” but only on Mondays? The
+      <a href="/cron/every-monday">every-Monday expression <code>0 9 * * 1</code></a> shows the day-of-week trick.
+      For a true monthly reset on the 1st, see the <a href="/cron/first-day-of-month">first day of month schedule</a>.
+      All five fields and both naming systems (<code>0-7</code> and <code>SUN-SAT</code>) are covered in the
+      <a href="/guide">complete cron guide</a>.
+    </p>
+  </section>
+
+  <PatternExtras pattern={pattern} related={['every-monday', 'first-day-of-month', 'every-hour']} />
+</BaseLayout>

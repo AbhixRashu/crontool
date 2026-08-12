@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PatternHero from '../../components/PatternHero.astro';
+import PatternExtras from '../../components/PatternExtras.astro';
+import { patternBySlug } from '../../lib/patterns';
+import { SITE } from '../../consts';
+
+const pattern = patternBySlug('every-sunday')!;
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Every Sunday', item: `${SITE.url}/cron/every-sunday` },
+  ],
+};
+---
+
+<BaseLayout title={pattern.title} description={pattern.description} jsonLd={breadcrumb}>
+  <PatternHero
+    pattern={pattern}
+    intro="0 9 * * 0 runs a job at 9:00 AM every Sunday. Sundays are position 0 in the day-of-week field — here is why, and when the next runs happen."
+  />
+
+  <section class="prose-muted mt-12">
+    <h2>Why Sunday is 0</h2>
+    <p>
+      A cron expression has five fields — <strong>minute, hour, day of month, month, day of week</strong>.
+      In <code>0 9 * * 0</code> the last field carries the schedule:
+    </p>
+    <ul>
+      <li><code>0</code> — at minute zero.</li>
+      <li><code>9</code> — at 9:00 AM.</li>
+      <li>First <code>*</code> — every day of the month.</li>
+      <li>Second <code>*</code> — every month.</li>
+      <li><code>0</code> — on Sunday only.</li>
+    </ul>
+    <p>
+      Cron numbers weekdays from <strong>0 (Sunday) to 6 (Saturday)</strong> — a heritage of the C library's
+      <code>time.h</code>, where the epoch-aligned calendars also start weeks on Sunday. For most other
+      languages the week starts on Monday (index 1), which is why Sunday's cron index of <code>0</code>
+      regularly trips people up. The equivalent names <code>SUN</code> … <code>SAT</code> are accepted by
+      most daemons, so <code>0 9 * * SUN</code> means the identical schedule.
+    </p>
+
+    <h2>Sunday maintenance windows</h2>
+    <p>
+      Sunday morning is the traditional quiet window for weekly maintenance: full database backups before the
+      business week, log pruning, index rebuilds, cache warmers and long-running regression suites. A 9 AM
+      start keeps the job inside support hours rather than the 3 AM slot, which makes noisy failures easier
+      to catch. For genuinely huge jobs, many teams instead pick <code>0 2 * * 0</code> to run while traffic
+      is at its weekly low.
+    </p>
+
+    <h2>Gotchas and related patterns</h2>
+    <p>
+      Watch out for the <code>7</code> alias: most cron implementations let you write the day-of-week field as
+      <code>0</code> <em>or</em> <code>7</code> for Sunday, so <code>0 9 * * 7</code> is legal too, but
+      <code>0-6</code> and <code>1-7</code> are not interchangeable — ranges are evaluated against the numeric
+      values above. If you need both weekend days, the list syntax <code>0,6</code> covers Saturday and Sunday.
+      For the opposite side of the week, see <a href="/cron/every-monday">the every-Monday expression</a> and the
+      <a href="/cron/weekdays-only">Mon–Fri weekday schedule</a>. A monthly Sunday ritual would instead use the
+      <a href="/cron/first-day-of-month">first day of month expression</a>. All five fields are documented in the
+      <a href="/guide">complete cron syntax guide</a>.
+    </p>
+  </section>
+
+  <PatternExtras pattern={pattern} related={['every-monday', 'weekdays-only', 'every-day-at-midnight']} />
+</BaseLayout>

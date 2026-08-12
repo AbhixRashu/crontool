@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PatternHero from '../../components/PatternHero.astro';
+import PatternExtras from '../../components/PatternExtras.astro';
+import { patternBySlug } from '../../lib/patterns';
+import { SITE } from '../../consts';
+
+const pattern = patternBySlug('every-hour')!;
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Every hour', item: `${SITE.url}/cron/every-hour` },
+  ],
+};
+---
+
+<BaseLayout title={pattern.title} description={pattern.description} jsonLd={breadcrumb}>
+  <PatternHero
+    pattern={pattern}
+    intro="0 * * * * runs a job on the hour, every hour, every day. This page explains the fields and previews the next five runs."
+  />
+
+  <section class="prose-muted mt-12">
+    <h2>What 0 * * * * means</h2>
+    <p>
+      The five cron fields are <strong>minute, hour, day of month, month, and day of week</strong>.
+      In <code>0 * * * *</code> only the first field is a number:
+    </p>
+    <ul>
+      <li><code>0</code> — run at minute <strong>0</strong> of the hour (not minute 1, not minute 15 — exactly on the hour).</li>
+      <li>First <code>*</code> — every hour: 00:00, 01:00, 02:00 … 23:00.</li>
+      <li>Second <code>*</code> — every day of the month.</li>
+      <li>Third <code>*</code> — every month.</li>
+      <li>Fourth <code>*</code> — every day of the week.</li>
+    </ul>
+    <p>
+      So the job fires 24 times per day, always at the zero-minute mark. If your hourly job must not
+      overlap the previous one on slow systems, you will often see <code>5 * * * *</code> or
+      <code>30 * * * *</code> instead — the same “every hour” idea but offset to a safer minute. The
+      <a href="/cron/every-day-at-midnight">daily-at-midnight expression <code>0 0 * * *</code></a> is just this
+      pattern with the hour field pinned to 0.
+    </p>
+
+    <h2>Log rotation and scheduling notes</h2>
+    <p>
+      Hourly jobs are the bread and butter of <code>logrotate</code>, monitoring scrapers and cache warmers.
+      One widely adopted convention is to offset hourly jobs by a few minutes so a fleet of machines does not
+      hit the same resource at exactly 00:00 — e.g. server A uses <code>3 * * * *</code> and server B uses
+      <code>33 * * * *</code>. This lowers load spikes on shared databases and APIs.
+    </p>
+    <p>
+      Keep in mind cron reads the system's local timezone. On many servers the timezone is UTC, so
+      “every hour” is still every hour, but the phase (which wall-clock minute is minute zero) is defined by
+      the server, not by your laptop. If your job must align with a specific minute of every hour,
+      double-check that the crontab uses the timezone you expect.
+    </p>
+
+    <h2>Adjusting the cadence</h2>
+    <p>
+      The minute field controls how many times per hour you run. Drop it to zero once, or speed things up
+      with a step: <a href="/cron/every-15-minutes"><code>*/15 * * * *</code> goes off every 15 minutes</a>,
+      and <a href="/cron/every-5-minutes"><code>*/5 * * * *</code> every 5 minutes</a>. To run only on certain
+      weekdays, combine the range syntax in the last field, e.g. <code>0 * * * 1-5</code> for
+      <a href="/cron/weekdays-only">hourly on weekdays</a>.
+    </p>
+    <p>
+      For a full walkthrough of every field and special character, see the
+      <a href="/guide">complete guide to cron syntax</a>.
+    </p>
+  </section>
+
+  <PatternExtras pattern={pattern} related={['every-day-at-midnight', 'every-15-minutes', 'weekdays-only']} />
+</BaseLayout>

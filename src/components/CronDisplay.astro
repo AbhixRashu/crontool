@@ -1,0 +1,15 @@
+---
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  cron: string;
+}
+const { cron } = Astro.props;
+---
+
+<div class="code-display">
+  <code>{cron}</code>
+  <div class="shrink-0 pr-3">
+    <CopyButton :text={cron} label="Copy expression" />
+  </div>
+</div>

@@ -1,0 +1,337 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CronDisplay from '../components/CronDisplay.astro';
+import NextRuns from '../components/NextRuns.astro';
+import { PATTERNS } from '../lib/patterns';
+import { SITE } from '../consts';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What does */5 * * * * mean in cron?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: '*/5 * * * * runs a job every 5 minutes. The first field (*/5) uses the step operator to fire at minutes 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50 and 55 of every hour. The remaining fields are stars, meaning every hour, every day of the month, every month and every day of the week.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What is the difference between the day-of-month and day-of-week fields in cron?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The day-of-month field (4th) restricts which numeric day of the month runs, like 1 or 15, while the day-of-week field (5th) restricts by weekday, like 1 for Monday. When both fields are restricted, most cron daemons run the job when EITHER matches (OR logic), which surprises many users. Leaving one of them as * avoids the ambiguity.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How do I run a cron job every day at a specific time?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Use 0 0 * * * to run at midnight every day, or 0 9 * * * for 9:00 AM. The first two fields are the time in 24-hour form (minute and hour), and the last three stars mean every day of the month, every month and every day of the week.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can I use month and weekday names in a cron expression?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Most cron implementations accept the three-letter names JAN to DEC for months and SUN to SAT for weekdays, for example 0 0 1 JAN * or 0 9 * * MON. Names and numbers can even be mixed in lists like MON,WED.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What does the comma operator do in cron?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The comma creates a list of values inside a single field. For example 0 9,18 * * * runs at 9:00 AM and 6:00 PM every day, and 0 0 * * 1,3,5 runs at midnight on Monday, Wednesday and Friday. A range like 1-5 is shorthand for the list 1,2,3,4,5.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Is there a seconds field in cron?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The standard Unix cron format has five fields with no seconds — the minimum granularity is one minute. Some tools (like Quartz, Node-cron and Python APScheduler) extend the format with a leading seconds field, producing six fields such as */15 * * * * *. Traditional crontab files do not support seconds.',
+      },
+    },
+  ],
+};
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Complete guide to cron syntax', item: `${SITE.url}/guide` },
+  ],
+};
+
+const examples = [
+  { cron: '* * * * *', desc: 'Every minute' },
+  { cron: '*/5 * * * *', desc: 'Every 5 minutes' },
+  { cron: '*/15 * * * *', desc: 'Every 15 minutes' },
+  { cron: '0 * * * *', desc: 'Every hour on the hour' },
+  { cron: '30 2 * * *', desc: 'Every day at 2:30 AM' },
+  { cron: '0 0 * * 1', desc: 'Every Monday at midnight' },
+  { cron: '0 9 * * 1-5', desc: 'Weekdays at 9:00 AM' },
+  { cron: '0 0 1 * *', desc: 'First day of every month at midnight' },
+  { cron: '0 12 1,15 * *', desc: 'Noon on the 1st and 15th of every month' },
+  { cron: '15 10 * * 0,6', desc: 'Weekends at 10:15 AM' },
+];
+---
+
+<BaseLayout
+  title="Complete Guide to Cron Syntax (2026)"
+  description="Everything you need to read and write cron expressions: all five fields, the *, /, -, and , operators, month and weekday names, and dozens of examples with next run times."
+  jsonLd={[faqSchema, breadcrumb]}
+>
+  <section class="pt-10 pb-12 sm:pt-14 sm:pb-16">
+    <div class="max-w-3xl">
+      <p class="eyebrow animate-fade-up">Learn cron</p>
+      <h1 class="animate-fade-up mt-4 text-3xl font-bold tracking-tight text-neutral-100 sm:text-5xl">
+        Complete guide to <span class="gradient-text">cron syntax</span>
+      </h1>
+      <p class="animate-fade-up mt-4 text-base leading-relaxed text-neutral-400 sm:text-lg">
+        A cron expression is a short string that tells a scheduler <em>when</em> to run a job. This guide walks
+        through every field and every special character — <code class="font-mono">*</code>,
+        <code class="font-mono">/</code>, <code class="font-mono">-</code> and <code class="font-mono">,</code> —
+        with real examples and live next-run times.
+      </p>
+    </div>
+  </section>
+
+  <section class="glass-card mb-8 p-6">
+    <label class="field-label mb-2.5">Try it — a sample expression</label>
+    <CronDisplay cron="*/15 9-17 * * 1-5" />
+    <p class="mt-4 text-sm text-neutral-400">
+      That reads “every 15 minutes, between 9 AM and 5 PM, Monday to Friday”. Change any part of it with the
+      <a href="/" class="text-[#8ab0ff] underline underline-offset-2">cron builder</a> on the homepage.
+    </p>
+    <div class="mt-4">
+      <NextRuns cron="*/15 9-17 * * 1-5" />
+    </div>
+  </section>
+
+  <section class="prose-muted">
+    <h2>The five fields</h2>
+    <p>
+      A standard cron expression is five space-separated fields. In order they are
+      <strong>minute, hour, day of month, month, and day of week</strong>:
+    </p>
+    <div class="table-shell my-6">
+      <table>
+        <thead>
+          <tr>
+            <th>Position</th>
+            <th>Field</th>
+            <th>Allowed values</th>
+            <th>Wildcard</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="font-mono">1</td><td>Minute</td><td class="font-mono">0–59</td><td class="font-mono">*</td></tr>
+          <tr><td class="font-mono">2</td><td>Hour</td><td class="font-mono">0–23</td><td class="font-mono">*</td></tr>
+          <tr><td class="font-mono">3</td><td>Day of month</td><td class="font-mono">1–31</td><td class="font-mono">*</td></tr>
+          <tr><td class="font-mono">4</td><td>Month</td><td class="font-mono">1–12 or JAN–DEC</td><td class="font-mono">*</td></tr>
+          <tr><td class="font-mono">5</td><td>Day of week</td><td class="font-mono">0–6 (or 7) or SUN–SAT</td><td class="font-mono">*</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      A field set to <code class="font-mono">*</code> means “every value in range”. So the minimal expression
+      <code class="font-mono">* * * * *</code> runs every minute of every day. In the day-of-week field,
+      <code class="font-mono">0</code> is Sunday and <code class="font-mono">6</code> is Saturday; most daemons
+      also accept <code class="font-mono">7</code> as an alias for Sunday. The hour field uses 24-hour time:
+      hour <code class="font-mono">0</code> is midnight and hour <code class="font-mono">23</code> is 11 PM.
+    </p>
+    <p>
+      The first two fields together describe the <em>time of day</em>; the last three describe the <em>dates</em>.
+      This mental split is the fastest way to read any expression: look for the minute and hour first, then check
+      which days qualify.
+    </p>
+
+    <h2>The asterisk * and steps with /</h2>
+    <p>
+      The asterisk selects every legal value of a field. On its own it is the “always” wildcard, but it becomes
+      much more powerful when combined with the <strong>step operator</strong> <code class="font-mono">/</code>:
+      <code class="font-mono">*/5</code> in the minute field means every 5th minute (0, 5, 10 … 55).
+      The number after the slash is the increment, and it starts from the lowest value of the field:
+      <code class="font-mono">*/2</code> in the hour field runs at hours 0, 2, 4 … 22.
+    </p>
+    <p>
+      Steps also attach to ranges: <code class="font-mono">9-17/2</code> in the hour field means 9, 11, 13, 15
+      and 17. A step on a single number, like <code class="font-mono">5/15</code> in the minute field, starts at
+      that value and counts up: 5, 20, 35, 50. This is how you offset an interval away from the top of the hour.
+      The most famous step expression is <a href="/cron/every-5-minutes"><code class="font-mono">*/5 * * * *</code> — every 5 minutes</a>;
+      <a href="/cron/every-15-minutes">every 15 minutes is <code class="font-mono">*/15 * * * *</code></a>.
+    </p>
+
+    <h2>Ranges with - and lists with ,</h2>
+    <p>
+      The hyphen creates an <strong>inclusive range</strong>: <code class="font-mono">1-5</code> in the day-of-week
+      field means Monday through Friday, and <code class="font-mono">9-17</code> in the hour field means the
+      business day. The comma builds an explicit <strong>list</strong>: <code class="font-mono">0,30</code> in the
+      minute field runs twice per hour, and <code class="font-mono">1,15</code> in the day-of-month field runs
+      twice per month. Lists and ranges can be mixed inside one field, for example
+      <code class="font-mono">0,15,30-45</code>, which means minutes 0, 15 and 30 through 45.
+    </p>
+    <p>
+      A range whose start is larger than its end wraps around, matching cron's numeric order — so
+      <code class="font-mono">22-2</code> in the hour field selects 22, 23, 0, 1 and 2. This is rarely needed but
+      occasionally shows up in night-shift schedules.
+    </p>
+
+    <h2>Month and weekday names</h2>
+    <p>
+      Most cron implementations accept three-letter English names for the month and weekday fields, which makes
+      schedules far more readable: <code class="font-mono">JAN, FEB, MAR, APR, MAY, JUN, JUL, AUG, SEP, OCT, NOV,
+      DEC</code> and <code class="font-mono">SUN, MON, TUE, WED, THU, FRI, SAT</code>. Names and numbers can be
+      combined, e.g. <code class="font-mono">0 0 1 JAN *</code> runs at midnight on the first of every January.
+      Your system may also accept full names — check the man page for your specific cron daemon.
+    </p>
+
+    <h2>The day-of-month vs day-of-week quirk</h2>
+    <p>
+      Here is the detail that trips up more people than any other. When <em>both</em> the day-of-month field and
+      the day-of-week field are restricted, the standard Vixie-style cron daemon runs the job when
+      <strong>either</strong> one matches — an OR, not an AND. So <code class="font-mono">0 0 1 * 1</code> fires
+      on the first of the month <em>and</em> on every Monday. If you want a true intersection you must keep one of
+      the fields wildcarded and encode the other with a list, as in
+      <a href="/cron/first-day-of-month"><code class="font-mono">0 0 1 * *</code></a> for the first of the month.
+      This page's examples all avoid the trap deliberately.
+    </p>
+
+    <h2>Common expressions, decoded</h2>
+    <div class="table-shell my-6">
+      <table>
+        <thead>
+          <tr>
+            <th>Expression</th>
+            <th>When it runs</th>
+          </tr>
+        </thead>
+        <tbody>
+          {examples.map((e) => (
+            <tr>
+              <td class="whitespace-nowrap font-mono text-[#8ab0ff]">{e.cron}</td>
+              <td class="text-neutral-400">{e.desc}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Every one of these schedules has a dedicated page with a full explanation and live run times. Browse them
+      in the pattern grid below, or jump straight to
+      <a href="/cron/every-hour">every hour</a>, <a href="/cron/every-day-at-midnight">daily at midnight</a>,
+      <a href="/cron/every-monday">every Monday</a>, <a href="/cron/weekdays-only">weekdays only</a>,
+      <a href="/cron/every-sunday">every Sunday</a>, <a href="/cron/first-day-of-month">first of the month</a>,
+      <a href="/cron/every-5-minutes">every 5 minutes</a> and <a href="/cron/every-15-minutes">every 15 minutes</a>.
+    </p>
+
+    <h2>Six-field and seconds variants</h2>
+    <p>
+      Standard Unix cron stops at minute resolution — there is no seconds field. Some systems extend the format:
+      <strong>Quartz</strong>, <strong>Node-cron</strong> and <strong>Python APScheduler</strong> accept a leading
+      seconds field, producing six fields like <code class="font-mono">*/15 * * * * *</code>. Quartz additionally
+      supports question marks and the <code class="font-mono">L</code>, <code class="font-mono">W</code> and
+      <code class="font-mono">#</code> operators, which are not part of the traditional format. If a tool rejects
+      your five-field string, a missing or extra field is the first thing to check.
+    </p>
+
+    <h2>Timezones and daylight saving</h2>
+    <p>
+      Cron evaluates schedules against the <strong>local time of the machine running it</strong>, not a UTC time you
+      specify. A server in UTC and a server in Los Angeles run <code class="font-mono">0 9 * * *</code> at different
+      real-world moments. Most daemons evaluate on wall-clock time, so during daylight saving transitions a daily
+      job can fire twice, once, or at an offset hour. If your schedule must be timezone-stable, either pin the
+      server to UTC or use a scheduler with explicit timezone support and verify with a tool that prints the next
+      run times in the target zone.
+    </p>
+
+    <h2>How to test and preview a cron expression</h2>
+    <p>
+      A cron expression is easy to misread and easy to mis-type, so never rely on eyeballing it. The safest habit
+      is to compute the actual next run times before you ship a job — exactly what the
+      <a href="/">builder on this site</a> does: paste or build an expression and it lists the next five
+      occurrences in your local timezone. That instantly catches classic errors like putting a weekday in the
+      day-of-month field or using <code class="font-mono">24</code> for midnight (the hour field tops out at 23).
+    </p>
+    <p>
+      On a real server you can also review the daemon's own view of a user's crontab with
+      <code class="font-mono">crontab -l</code>. Some systems log when jobs were attempted — journald on
+      modern Linux exposes a <code class="font-mono">CRON</code> unit, and classic distributions log to
+      <code class="font-mono">/var/log/syslog</code> or <code class="font-mono">/var/log/cron</code>. A job that
+      never appears in the logs usually means the expression never matched (wrong timezone or an impossible date
+      combination), not that the command is broken.
+    </p>
+
+    <h2>Cron expressions in the real world</h2>
+    <p>
+      The five-field format is a de-facto standard that appears far beyond Unix crontabs:
+    </p>
+    <ul>
+      <li><strong>Linux cron daemons</strong> — the classic crontab described on the
+        <a href="/crontab-vs-cron">crontab vs cron page</a>, reading user files and the system
+        <code class="font-mono">/etc/cron.d</code> directory.</li>
+      <li><strong>Kubernetes CronJob</strong> — each <code class="font-mono">CronJob</code> spec takes a
+        <code class="font-mono">schedule</code> field in exactly this five-field syntax.</li>
+      <li><strong>GitHub Actions</strong> — workflow <code class="font-mono">schedule</code> triggers use cron
+        expressions (with cron's quirk that <code class="font-mono">@hourly</code>-style shortcuts are also
+        accepted) and run in UTC.</li>
+      <li><strong>AWS EventBridge</strong> and <strong>Google Cloud Scheduler</strong> — both take cron
+        expressions and let you pin a timezone.</li>
+      <li><strong>Application schedulers</strong> — Quartz (Java), Node-cron, Python APScheduler and Go's
+        robfig/cron all parse the same syntax, sometimes with an optional leading seconds field.</li>
+    </ul>
+    <p>
+      Because the string is portable, the same expression works across every one of these — which is the best
+      reason to learn the five fields once and reuse them everywhere.
+    </p>
+
+    <h2>Common mistakes (and how to avoid them)</h2>
+    <ul>
+      <li><strong>Using 24 for midnight</strong> — hours run 0–23; midnight is <code class="font-mono">0</code>,
+        so the daily job is <code class="font-mono">0 0 * * *</code>.</li>
+      <li><strong>Numbering the week from Monday</strong> — cron starts Sunday at <code class="font-mono">0</code>.
+        “Weekdays” is <code class="font-mono">1-5</code>, not <code class="font-mono">2-6</code>.</li>
+      <li><strong>Putting both day fields in one schedule</strong> — the OR behavior of day-of-month and
+        day-of-week (covered above) almost never does what you expect; keep one of them <code class="font-mono">*</code>.</li>
+      <li><strong>Ignoring timezone</strong> — the daemon uses the machine's local time, so test with a preview
+        that prints real timestamps rather than assuming your laptop's zone.</li>
+      <li><strong>Forgetting the command</strong> — a crontab line needs both the expression <em>and</em> the
+        command; the expression alone schedules nothing.</li>
+      <li><strong>Expecting second resolution</strong> — traditional cron only fires on whole minutes; for
+        second-level triggers you need a six-field extension or a dedicated scheduler.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <p>
+      Below are the questions people ask most about cron expressions, matching the structured FAQ markup on this
+      page. The <a href="/crontab-vs-cron">crontab vs cron page</a> explains how these expressions plug into your
+      system.
+    </p>
+  </section>
+
+  <section class="mt-10">
+    <div class="grid gap-6 sm:grid-cols-2">
+      {PATTERNS.map((t) => (
+        <a href={t.path} class="glass-card group block p-6">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#8ab0ff]">{t.label}</h3>
+            <code class="shrink-0 rounded-lg border border-neutral-700/60 bg-[#0a101d] px-2.5 py-1 font-mono text-xs text-[#c6e0ff]">
+              {t.cron}
+            </code>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-neutral-500">{t.blurb}</p>
+        </a>
+      ))}
+    </div>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="/" class="btn btn-gradient px-5 py-2.5 text-sm">Back to the cron builder</a>
+    </div>
+  </section>
+</BaseLayout>

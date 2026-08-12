@@ -1,0 +1,36 @@
+---
+import { getNextRuns, formatRunTime } from '../lib/cron';
+
+interface Props {
+  cron: string;
+  count?: number;
+}
+const { cron, count = 5 } = Astro.props;
+
+let runs: Date[] = [];
+try {
+  runs = getNextRuns(cron, new Date(), count);
+} catch {
+  runs = [];
+}
+---
+
+<ol data-cron-runs={cron} data-cron-count={count} class="space-y-2">
+  {runs.length === 0 ? (
+    <li class="text-sm text-neutral-500">Could not compute upcoming runs for this expression.</li>
+  ) : (
+    runs.map((r) => (
+      <li class="result-row">
+        <time datetime={r.toISOString()} class="font-mono text-sm text-neutral-200 tabular-nums">
+          {formatRunTime(r)}
+        </time>
+        <span class="text-xs text-neutral-500">your local time</span>
+      </li>
+    ))
+  )}
+</ol>
+
+<script>
+  import { initNextRuns } from '../scripts/nextRuns';
+  initNextRuns();
+</script>

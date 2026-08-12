@@ -1,0 +1,147 @@
+---
+import CopyButton from './CopyButton.astro';
+import { PRESETS } from '../lib/patterns';
+
+const minuteOptions = [
+  { value: '*', label: '* · every minute' },
+  { value: '*/5', label: '*/5 · every 5 minutes' },
+  { value: '*/10', label: '*/10 · every 10 minutes' },
+  { value: '*/15', label: '*/15 · every 15 minutes' },
+  { value: '*/30', label: '*/30 · every 30 minutes' },
+  ...Array.from({ length: 60 }, (_, i) => ({ value: String(i), label: `${i} · minute ${i}` })),
+];
+
+const hourOptions = [
+  { value: '*', label: '* · every hour' },
+  { value: '*/2', label: '*/2 · every 2 hours' },
+  { value: '*/3', label: '*/3 · every 3 hours' },
+  { value: '*/6', label: '*/6 · every 6 hours' },
+  { value: '*/12', label: '*/12 · every 12 hours' },
+  ...Array.from({ length: 24 }, (_, i) => ({ value: String(i), label: `${i} · ${i}00` })),
+];
+
+const domOptions = [
+  { value: '*', label: '* · every day' },
+  { value: '*/2', label: '*/2 · every 2 days (odd)' },
+  { value: '1', label: '1 · first day' },
+  { value: '15', label: '15 · mid-month' },
+  { value: '28', label: '28 · last-ish day' },
+  ...Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label: `${i + 1} · day ${i + 1}` })),
+];
+
+const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthOptions = [
+  { value: '*', label: '* · every month' },
+  ...monthNames.map((name, i) => ({ value: String(i + 1), label: `${i + 1} · ${name}` })),
+];
+
+const dowNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const dowOptions = [
+  { value: '*', label: '* · every day' },
+  { value: '1-5', label: '1-5 · weekdays (Mon–Fri)' },
+  { value: '0,6', label: '0,6 · weekend (Sat–Sun)' },
+  ...dowNames.map((name, i) => ({ value: String(i), label: `${i} · ${name}` })),
+];
+
+const fields = [
+  { id: 'cb-minute', label: 'Minute', options: minuteOptions, default: '*/5' },
+  { id: 'cb-hour', label: 'Hour', options: hourOptions, default: '*' },
+  { id: 'cb-dom', label: 'Day of month', options: domOptions, default: '*' },
+  { id: 'cb-month', label: 'Month', options: monthOptions, default: '*' },
+  { id: 'cb-dow', label: 'Day of week', options: dowOptions, default: '*' },
+];
+
+const defaultExpr = fields.map((f) => f.default).join(' ');
+---
+
+<div id="cron-builder">
+  <section id="presets" class="glass-card animate-fade-up p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-base font-bold text-neutral-100">Common presets</h2>
+      <p class="text-xs text-neutral-500">Click a preset to load it into the builder.</p>
+    </div>
+    <div id="cb-presets" class="mt-4 flex flex-wrap gap-2">
+      {PRESETS.map((p) => (
+        <button type="button" class="chip" data-cron={p.cron}>
+          {p.label}
+          <code class="font-mono text-[10px] opacity-80">{p.cron}</code>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section id="build" class="mt-6 grid scroll-mt-24 gap-6 lg:grid-cols-5">
+    <div class="glass-card p-6 lg:col-span-3">
+      <h2 class="text-xl font-bold text-neutral-100">Build a cron expression</h2>
+      <p class="mt-1 text-sm text-neutral-500">
+        Pick one value for each of the five fields. The expression updates as you select.
+      </p>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {fields.map((f) => (
+          <div>
+            <label for={f.id} class="field-label mb-1.5">{f.label}</label>
+            <select id={f.id} class="select" aria-label={f.label}>
+              {f.options.map((o) => (
+                <option value={o.value} selected={o.value === f.default}>{o.label}</option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </div>
+
+      <label class="field-label mb-2.5 mt-6" for="cb-expr">Your cron expression</label>
+      <div class="code-display">
+        <code id="cb-expr">{defaultExpr}</code>
+        <div class="shrink-0 pr-3">
+          <CopyButton id="cb-copy-btn" :text={defaultExpr} label="Copy expression" />
+        </div>
+      </div>
+
+      <h3 class="mt-6 text-sm font-semibold uppercase tracking-wider text-neutral-500">What it means</h3>
+      <p id="cb-meaning" class="mt-2 text-base font-medium leading-relaxed text-neutral-200">
+        Every 5 minutes.
+      </p>
+
+      <h3 class="mt-6 text-sm font-semibold uppercase tracking-wider text-neutral-500">Next 5 run times</h3>
+      <p class="mt-1 text-xs text-neutral-500">Computed live in your browser, in your local timezone.</p>
+      <ol id="cb-next" class="mt-3 space-y-2"></ol>
+    </div>
+
+    <div class="glass-card p-6 lg:col-span-2">
+      <h2 class="text-xl font-bold text-neutral-100">Explain any expression</h2>
+      <p class="mt-1 text-sm text-neutral-500">
+        Paste a 5-field cron expression and get a plain-English explanation.
+      </p>
+
+      <label for="cr-input" class="field-label mb-1.5 mt-5">Cron expression</label>
+      <textarea
+        id="cr-input"
+        class="input input-mono h-20 w-full resize-none text-sm"
+        placeholder="0 0 * * *"
+        spellcheck="false"
+        aria-label="Cron expression to explain"
+      ></textarea>
+      <div class="mt-2 flex items-center gap-2">
+        <button id="cr-explain" type="button" class="btn btn-gradient px-5 py-2.5 text-sm">Explain</button>
+        <span class="text-xs text-neutral-500">or paste and it updates live</span>
+      </div>
+      <p id="cr-error" class="mt-3 hidden text-sm font-medium text-red-400"></p>
+
+      <div class="code-display mt-4">
+        <code id="cr-expr" class="text-base"></code>
+        <div class="shrink-0 pr-3">
+          <CopyButton id="cr-copy-btn" label="Copy expression" />
+        </div>
+      </div>
+
+      <p id="cr-meaning" class="mt-4 text-base font-medium leading-relaxed text-neutral-200">
+        Paste a cron expression above to see what it means.
+      </p>
+      <div id="cr-breakdown"></div>
+
+      <h3 class="mt-6 text-sm font-semibold uppercase tracking-wider text-neutral-500">Next 5 run times</h3>
+      <ol id="cr-next" class="mt-3 space-y-2"></ol>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PatternHero from '../../components/PatternHero.astro';
+import PatternExtras from '../../components/PatternExtras.astro';
+import { patternBySlug } from '../../lib/patterns';
+import { SITE } from '../../consts';
+
+const pattern = patternBySlug('weekdays-only')!;
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Weekdays only', item: `${SITE.url}/cron/weekdays-only` },
+  ],
+};
+---
+
+<BaseLayout title={pattern.title} description={pattern.description} jsonLd={breadcrumb}>
+  <PatternHero
+    pattern={pattern}
+    intro="0 9 * * 1-5 runs a job at 9:00 AM Monday through Friday, skipping the weekend. The range syntax in the last field is the key to weekday scheduling."
+  />
+
+  <section class="prose-muted mt-12">
+    <h2>What 0 9 * * 1-5 means</h2>
+    <p>
+      A cron expression has five fields — <strong>minute, hour, day of month, month, day of week</strong>.
+      In <code>0 9 * * 1-5</code>:
+    </p>
+    <ul>
+      <li><code>0</code> — at minute zero.</li>
+      <li><code>9</code> — at 9:00 AM.</li>
+      <li>First <code>*</code> — every day of the month.</li>
+      <li>Second <code>*</code> — every month.</li>
+      <li><code>1-5</code> — the range syntax: Monday (1) through Friday (5).</li>
+    </ul>
+    <p>
+      The dash in <code>1-5</code> is cron's range operator: it expands to <code>1,2,3,4,5</code>. Because
+      weekday numbering starts at Sunday (<code>0</code>), Monday is <code>1</code> and Friday is
+      <code>5</code> — so <code>1-5</code> is exactly “the work week”. The schedule fires once per weekday
+      at 9 AM and is silent on Saturday and Sunday.
+    </p>
+
+    <h2>Business-hours scheduling</h2>
+    <p>
+      Restricting the weekday is how you keep jobs aligned with the business rather than the calendar.
+      Reports that only make sense on trading days, “good morning” digests, and integrations into office-hours
+      APIs (payment rails, support desks, bank feeds) all belong on a schedule like this. You can layer the
+      range onto any time: <code>0 9 * * 1-5</code> is the weekday version of the
+      <a href="/cron/every-day-at-midnight">daily midnight job</a>, while
+      <a href="/cron/every-hour">hourly jobs</a> become <code>0 * * * 1-5</code> for work-hour-only runs.
+    </p>
+
+    <h2>Ranges, lists and gotchas</h2>
+    <p>
+      The range operator works in <em>any</em> field — <code>9-17</code> in the hour field means 9 AM through
+      5 PM, and <code>JAN-MAR</code> in the month field means the first quarter. It also composes with steps,
+      so <code>0 9-17/2 * * 1-5</code> runs every other hour across the workday. A common alternative to
+      <code>1-5</code> is the explicit list <code>1,2,3,4,5</code>, which uses the comma operator; the two are
+      interchangeable. For the weekend version, see <a href="/cron/every-sunday">the Sunday schedule</a> and
+      the <a href="/cron/every-monday">every-Monday expression</a>. Remember that cron numbers the week with
+      Sunday at <code>0</code>, so “weekend” is <code>0,6</code>, not <code>6,7</code> — details like this and
+      every other operator are covered in the <a href="/guide">complete cron syntax guide</a>.
+    </p>
+  </section>
+
+  <PatternExtras pattern={pattern} related={['every-monday', 'every-sunday', 'every-hour']} />
+</BaseLayout>
