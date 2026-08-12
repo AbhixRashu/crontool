@@ -1,0 +1,76 @@
+name: Weekly SEO Content (Monday)
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: weekly-seo-content
+  cancel-in-progress: false
+
+jobs:
+  generate-content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generate keyword research, briefs and articles with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node .github/scripts/generate-seo-content.mjs
+
+      - name: Check for new content
+        id: check
+        run: |
+          if git status --porcelain | grep -q .; then
+            echo "has-changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open pull request for review
+        if: steps.check.outputs.has-changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+          BRANCH="weekly-seo-content/${DATE}"
+
+          PR_EXISTS=$(gh pr list --head "$BRANCH" --state open --json number --jq '.length')
+          if [ "$PR_EXISTS" != "0" ]; then
+            echo "A PR for $BRANCH is already open. Skipping."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH" origin/main
+          git add seo-weekly-content
+          git commit -m "Add weekly SEO content (${DATE})"
+          git push -u origin "$BRANCH"
+
+          {
+            echo "## Automated weekly SEO content"
+            echo ""
+            echo "Generated and committed by the \`weekly-seo-content.yml\` workflow using the Gemini API."
+            echo ""
+            echo "> Nothing in this PR is deployed. Review the research, briefs, and articles, merge when you're happy, and publish manually."
+            echo ""
+            echo "### Files"
+            git ls-files -- 'seo-weekly-content/**' | sed 's/^/- /'
+          } > /tmp/pr-body.md
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "Weekly SEO content — ${DATE}" \
+            --body-file /tmp/pr-body.md
