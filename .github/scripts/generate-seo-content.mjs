@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 const OUTPUT_DIR = 'seo-weekly-content';
 const REQUESTED_KEYWORDS = 4;
 
@@ -110,13 +110,16 @@ primary_keyword: {keyword}
 - Return ONLY the markdown article including the frontmatter.
 `;
 
-async function callGemini(prompt, label) {
-  const res = await fetch(API_URL, {
+async function callGemini(prompt, label, mimeJson = false) {
+  const url = `${BASE_URL}/models/${encodeURIComponent(MODEL)}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+  const generationConfig = { temperature: 0.7, maxOutputTokens: 8192 };
+  if (mimeJson) generationConfig.responseMimeType = 'application/json';
+  const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7, maxOutputTokens: 8192 },
+      generationConfig,
     }),
   });
   if (!res.ok) {
@@ -164,9 +167,17 @@ function validateCron(cron) {
 }
 
 console.log(`Researching ${REQUESTED_KEYWORDS} new cron keywords...`);
-const researchRaw = await callGemini(researchPrompt, 'keyword research');
+const researchRaw = await callGemini(researchPrompt, 'keyword research', true);
 const researchJson = stripFence(researchRaw);
-const candidates = JSON.parse(researchJson);
+let candidates;
+try {
+  candidates = JSON.parse(researchJson);
+} catch (err) {
+  console.error('Gemini did not return valid JSON for keyword research:');
+  console.error(researchJson.slice(0, 2000));
+  console.error(err.message);
+  process.exit(1);
+}
 
 const valid = candidates
   .map((c) => ({
