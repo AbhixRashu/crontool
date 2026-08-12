@@ -11,15 +11,15 @@
   --color-mist: #5b6478;
   --color-brand: #7e6bfd;
   --color-brand-strong: #6a55f5;
-  --color-brand-blue: #619cfe;
+  --color-brand-blue: #f9a8d4;
 
   --color-neutral-50: #ffffff;
   --color-neutral-100: #1a2133;
   --color-neutral-200: #2a3142;
-  --color-neutral-300: #434c60;
-  --color-neutral-400: #5b6478;
-  --color-neutral-500: #81899c;
-  --color-neutral-600: #a3abbd;
+  --color-neutral-300: #333c52;
+  --color-neutral-400: #2b3247;
+  --color-neutral-500: #3b4458;
+  --color-neutral-600: #4a5568;
   --color-neutral-700: #c9d0de;
   --color-neutral-800: #dee4ee;
   --color-neutral-900: #eef1f7;
@@ -65,13 +65,13 @@
 
 @layer components {
   .gradient-text {
-    background-image: linear-gradient(90deg, #6a55f5 0%, #619cfe 100%);
+    background-image: linear-gradient(90deg, #6a55f5 0%, #f9a8d4 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .gradient-text-glow {
-    background-image: linear-gradient(90deg, #6a55f5 0%, #619cfe 100%);
+    background-image: linear-gradient(90deg, #6a55f5 0%, #f9a8d4 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -280,20 +280,21 @@
   }
 
   .prose-muted p {
-    @apply mb-4 leading-relaxed text-neutral-600;
+    @apply mb-4 leading-relaxed text-neutral-500;
+    font-weight: 500;
   }
   .prose-muted strong { color: #1a2133; }
   .prose-muted h2 {
-    @apply mb-3 mt-10 text-2xl font-bold text-neutral-900;
+    @apply mb-3 mt-10 text-2xl font-bold text-neutral-100;
   }
   .prose-muted h3 {
-    @apply mb-2 mt-8 text-lg font-semibold text-neutral-900;
+    @apply mb-2 mt-8 text-lg font-semibold text-neutral-100;
   }
   .prose-muted ul {
-    @apply mb-4 list-disc space-y-2 pl-5 text-neutral-600;
+    @apply mb-4 list-disc space-y-2 pl-5 text-neutral-500;
   }
   .prose-muted ol {
-    @apply mb-4 list-decimal space-y-2 pl-5 text-neutral-600;
+    @apply mb-4 list-decimal space-y-2 pl-5 text-neutral-500;
   }
   .prose-muted a {
     @apply text-[#6a55f5] underline underline-offset-2 hover:text-[#543fe0];
@@ -310,7 +311,7 @@
     box-shadow: inset 0 0 40px rgba(126, 107, 253, 0.05);
   }
   .code-display code {
-    @apply block overflow-x-auto px-5 py-4 font-mono text-lg font-medium tracking-tight text-neutral-900 sm:text-xl;
+    @apply block overflow-x-auto px-5 py-4 font-mono text-lg font-medium tracking-tight text-neutral-100 sm:text-xl;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -343,7 +344,7 @@
 .blob-blue {
   top: 30%;
   right: -14rem;
-  background: radial-gradient(circle at center, #a8c2f8 0%, transparent 70%);
+  background: radial-gradient(circle at center, #ffc2dd 0%, transparent 70%);
   animation: drift-b 42s ease-in-out infinite;
 }
 .blob-indigo {

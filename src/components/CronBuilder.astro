@@ -57,7 +57,7 @@ const defaultExpr = fields.map((f) => f.default).join(' ');
 <div id="cron-builder">
   <section id="presets" class="glass-card animate-fade-up p-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-base font-bold text-neutral-900">Common presets</h2>
+      <h2 class="text-base font-bold text-neutral-100">Common presets</h2>
       <p class="text-xs text-neutral-500">Click a preset to load it into the builder.</p>
     </div>
     <div id="cb-presets" class="mt-4 flex flex-wrap gap-2">
@@ -72,7 +72,7 @@ const defaultExpr = fields.map((f) => f.default).join(' ');
 
   <section id="build" class="mt-6 grid scroll-mt-24 gap-6 lg:grid-cols-5">
     <div class="glass-card p-6 lg:col-span-3">
-      <h2 class="text-xl font-bold text-neutral-900">Build a cron expression</h2>
+      <h2 class="text-xl font-bold text-neutral-100">Build a cron expression</h2>
       <p class="mt-1 text-sm text-neutral-500">
         Pick one value for each of the five fields. The expression updates as you select.
       </p>
@@ -99,7 +99,7 @@ const defaultExpr = fields.map((f) => f.default).join(' ');
       </div>
 
       <h3 class="mt-6 text-sm font-semibold uppercase tracking-wider text-neutral-500">What it means</h3>
-      <p id="cb-meaning" class="mt-2 text-base font-medium leading-relaxed text-neutral-800">
+      <p id="cb-meaning" class="mt-2 text-base font-semibold leading-relaxed text-neutral-100">
         Every 5 minutes.
       </p>
 
@@ -109,7 +109,7 @@ const defaultExpr = fields.map((f) => f.default).join(' ');
     </div>
 
     <div class="glass-card p-6 lg:col-span-2">
-      <h2 class="text-xl font-bold text-neutral-900">Explain any expression</h2>
+      <h2 class="text-xl font-bold text-neutral-100">Explain any expression</h2>
       <p class="mt-1 text-sm text-neutral-500">
         Paste a 5-field cron expression and get a plain-English explanation.
       </p>
@@ -135,7 +135,7 @@ const defaultExpr = fields.map((f) => f.default).join(' ');
         </div>
       </div>
 
-      <p id="cr-meaning" class="mt-4 text-base font-medium leading-relaxed text-neutral-800">
+      <p id="cr-meaning" class="mt-4 text-base font-semibold leading-relaxed text-neutral-100">
         Paste a cron expression above to see what it means.
       </p>
       <div id="cr-breakdown"></div>

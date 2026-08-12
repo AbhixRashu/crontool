@@ -30,7 +30,7 @@ function buildBreakdown(container: HTMLElement, raw: string): void {
   for (const f of describeFields(raw)) {
     const tr = document.createElement('tr');
     const td1 = document.createElement('td');
-    td1.className = 'font-semibold text-neutral-800';
+    td1.className = 'font-semibold text-neutral-100';
     td1.textContent = f.label;
     const td2 = document.createElement('td');
     td2.className = 'font-mono text-[#6a55f5]';

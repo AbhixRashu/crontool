@@ -16,13 +16,14 @@ const isActive = (href: string) => href.startsWith('/#') ? current === '/' : cur
         <defs>
           <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#7e6bfd" />
-            <stop offset="1" stop-color="#619cfe" />
+            <stop offset="1" stop-color="#f9a8d4" />
           </linearGradient>
         </defs>
-        <rect width="32" height="32" rx="8" fill="url(#logo-grad)" />
-        <path d="M16 9.5 9.5 17h5L13 22.5 22.5 14h-5l2-4.5z" fill="#ffffff" />
+        <rect width="32" height="32" rx="9" fill="url(#logo-grad)" />
+        <circle cx="16" cy="16" r="10" fill="#ffffff" />
+        <path d="M16 10.5v5.5l3.5 2" fill="none" stroke="url(#logo-grad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
-      <span class="text-lg font-bold tracking-tight text-neutral-900">
+      <span class="text-lg font-bold tracking-tight text-neutral-100">
         Cron<span class="gradient-text">Tools</span>
       </span>
     </a>
@@ -35,7 +36,7 @@ const isActive = (href: string) => href.startsWith('/#') ? current === '/' : cur
             'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
             isActive(l.href)
               ? 'bg-[#7e6bfd] text-white'
-              : 'text-neutral-500 hover:bg-[#7e6bfd]/10 hover:text-neutral-900',
+              : 'text-neutral-500 hover:bg-[#7e6bfd]/10 hover:text-neutral-100',
           ]}
         >
           {l.label}
@@ -59,7 +60,7 @@ const isActive = (href: string) => href.startsWith('/#') ? current === '/' : cur
             href={l.href}
             class:list={[
               'block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-              isActive(l.href) ? 'bg-[#7e6bfd] text-white' : 'text-neutral-600 hover:bg-[#7e6bfd]/10 hover:text-neutral-900',
+              isActive(l.href) ? 'bg-[#7e6bfd] text-white' : 'text-neutral-600 hover:bg-[#7e6bfd]/10 hover:text-neutral-100',
             ]}
           >
             {l.label}
