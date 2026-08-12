@@ -108,7 +108,7 @@ const examples = [
     <CronDisplay cron="*/15 9-17 * * 1-5" />
     <p class="mt-4 text-sm text-neutral-500">
       That reads "every 15 minutes, between 9 AM and 5 PM, Monday to Friday". Change any part of it with the
-      <a href="/" class="text-[#6a55f5] underline underline-offset-2">cron builder</a> on the homepage.
+      <a href="/" class="text-[#d61b49] underline underline-offset-2">cron builder</a> on the homepage.
     </p>
     <div class="mt-4">
       <NextRuns cron="*/15 9-17 * * 1-5" />
@@ -216,7 +216,7 @@ const examples = [
         <tbody>
           {examples.map((e) => (
             <tr>
-              <td class="whitespace-nowrap font-mono text-[#6a55f5]">{e.cron}</td>
+              <td class="whitespace-nowrap font-mono text-[#d61b49]">{e.cron}</td>
               <td class="text-neutral-500">{e.desc}</td>
             </tr>
           ))}
@@ -321,8 +321,8 @@ const examples = [
       {PATTERNS.map((t) => (
         <a href={t.path} class="glass-card group block p-6">
           <div class="flex items-center justify-between gap-3">
-            <h3 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#6a55f5]">{t.label}</h3>
-            <code class="shrink-0 rounded-lg border border-neutral-700 bg-white px-2.5 py-1 font-mono text-xs text-[#6a55f5]">
+            <h3 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#d61b49]">{t.label}</h3>
+            <code class="shrink-0 rounded-lg border border-neutral-700 bg-white px-2.5 py-1 font-mono text-xs text-[#d61b49]">
               {t.cron}
             </code>
           </div>

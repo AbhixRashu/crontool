@@ -62,13 +62,13 @@ const breadcrumb = {
       {PATTERNS.map((t) => (
         <a href={t.path} class="glass-card group block p-6">
           <div class="flex items-center justify-between gap-3">
-            <h3 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#6a55f5]">{t.label}</h3>
-            <code class="shrink-0 rounded-lg border border-neutral-700 bg-white px-2.5 py-1 font-mono text-xs text-[#6a55f5]">
+            <h3 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#d61b49]">{t.label}</h3>
+            <code class="shrink-0 rounded-lg border border-neutral-700 bg-white px-2.5 py-1 font-mono text-xs text-[#d61b49]">
               {t.cron}
             </code>
           </div>
           <p class="mt-2 text-sm leading-relaxed text-neutral-500">{t.blurb}</p>
-          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#6a55f5]">
+          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#d61b49]">
             Open pattern
             <svg viewBox="0 0 24 24" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14M12 5l7 7-7 7" />
@@ -82,13 +82,13 @@ const breadcrumb = {
   <section class="mt-16 border-t border-neutral-800 pt-14">
     <div class="grid gap-6 sm:grid-cols-2">
       <a href="/guide" class="glass-card group block p-6">
-        <h2 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#6a55f5]">Complete guide to cron syntax</h2>
+        <h2 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#d61b49]">Complete guide to cron syntax</h2>
         <p class="mt-1.5 text-sm leading-relaxed text-neutral-500">
           Every field, every special character — *, /, -, , — explained with examples. Learn cron in one read.
         </p>
       </a>
       <a href="/crontab-vs-cron" class="glass-card group block p-6">
-        <h2 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#6a55f5]">Crontab vs cron expressions</h2>
+        <h2 class="text-lg font-bold text-neutral-100 transition-colors group-hover:text-[#d61b49]">Crontab vs cron expressions</h2>
         <p class="mt-1.5 text-sm leading-relaxed text-neutral-500">
           The crontab file and the cron schedule string are different things. Here's how they fit together.
         </p>
