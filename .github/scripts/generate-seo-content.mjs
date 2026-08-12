@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 const OUTPUT_DIR = 'seo-weekly-content';
 const REQUESTED_KEYWORDS = 4;
