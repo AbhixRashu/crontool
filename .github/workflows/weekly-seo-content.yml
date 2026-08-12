@@ -17,9 +17,9 @@ jobs:
   generate-content:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: 'npm'
@@ -46,8 +46,7 @@ jobs:
           DATE=$(date -u +%Y-%m-%d)
           BRANCH="weekly-seo-content/${DATE}"
 
-          PR_EXISTS=$(gh pr list --head "$BRANCH" --state open --json number --jq '.length')
-          if [ "$PR_EXISTS" != "0" ]; then
+          if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
             echo "A PR for $BRANCH is already open. Skipping."
             exit 0
           fi

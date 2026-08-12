@@ -166,90 +166,94 @@ function validateCron(cron) {
   return true;
 }
 
-console.log(`Researching ${REQUESTED_KEYWORDS} new cron keywords...`);
-const researchRaw = await callGemini(researchPrompt, 'keyword research', true);
-const researchJson = stripFence(researchRaw);
-let candidates;
 try {
-  candidates = JSON.parse(researchJson);
+  console.log(`Researching ${REQUESTED_KEYWORDS} new cron keywords...`);
+  console.log(`Gemini model: ${MODEL}, endpoint: ${BASE_URL}/models/${MODEL}`);
+  const researchRaw = await callGemini(researchPrompt, 'keyword research', true);
+  const researchJson = stripFence(researchRaw);
+  let candidates;
+  try {
+    candidates = JSON.parse(researchJson);
+  } catch (err) {
+    console.error('Gemini did not return valid JSON for keyword research:');
+    console.error(researchJson.slice(0, 2000));
+    console.error(err.message);
+    process.exit(1);
+  }
+
+  const valid = candidates
+    .map((c) => ({
+      ...c,
+      slug: safeSlug(c.slug || c.keyword),
+      cron: String(c.cron || '').trim(),
+    }))
+    .filter((c) => c.keyword && c.cron && validateCron(c.cron) && !taken.has(c.slug));
+
+  console.log(`Candidates after validation: ${valid.map((c) => c.slug).join(', ') || 'none'}`);
+  if (!valid.length) {
+    console.log('No new valid, low-competition keywords found this week. Nothing to generate.');
+    process.exit(0);
+  }
+
+  const date = new Date().toISOString().slice(0, 10);
+  const base = path.join(OUTPUT_DIR, date);
+  const briefsDir = path.join(base, '01_content_briefs');
+  const articlesDir = path.join(base, '02_articles');
+  const researchDir = path.join(base, '00_research');
+  await mkdir(briefsDir, { recursive: true });
+  await mkdir(articlesDir, { recursive: true });
+  await mkdir(researchDir, { recursive: true });
+
+  let researchDoc = `# Weekly Keyword Research — ${date}\n\n`;
+  researchDoc += `| # | Keyword | Cron expression | Slug | Competition | Intent |\n|---|---------|-----------------|------|-------------|--------|\n`;
+  valid.forEach((c, i) => {
+    researchDoc += `| ${i + 1} | "${c.keyword}" | \`${c.cron}\` | /cron/${c.slug} | ${c.competition || 'low'} | ${c.intent || ''} |\n`;
+  });
+  researchDoc += `\n## Rationale\n\n`;
+  valid.forEach((c, i) => {
+    researchDoc += `### ${i + 1}. ${c.keyword}\n- **Why:** ${c.why || ''}\n- **Cron:** \`${c.cron}\`\n\n`;
+  });
+  await writeFile(path.join(researchDir, 'keyword_research.md'), researchDoc, 'utf8');
+  console.log(`Wrote ${path.join(researchDir, 'keyword_research.md')}`);
+
+  for (const [i, c] of valid.entries()) {
+    const num = String(i + 1).padStart(2, '0');
+
+    console.log(`Writing brief + article for: ${c.keyword}`);
+    try {
+      const briefRaw = await callGemini(
+        briefPrompt
+          .replaceAll('{keyword}', c.keyword)
+          .replaceAll('{cron}', c.cron)
+          .replaceAll('{slug}', c.slug)
+          .replaceAll('{competition}', c.competition)
+          .replaceAll('{why}', c.why),
+        `brief ${c.slug}`,
+      );
+      const briefText = stripFence(briefRaw);
+      await writeFile(path.join(briefsDir, `${num}_${c.slug}.md`), briefText + '\n', 'utf8');
+
+      const articleRaw = await callGemini(
+        articlePrompt
+          .replaceAll('{keyword}', c.keyword)
+          .replaceAll('{cron}', c.cron)
+          .replaceAll('{slug}', c.slug)
+          .replaceAll('{titleKeyword}', c.keyword.replace(/^(cron (expression|job))\s+/i, '')),
+        `article ${c.slug}`,
+      );
+      const articleText = stripFence(articleRaw);
+      await writeFile(path.join(articlesDir, `${num}_${c.slug}.md`), articleText + '\n', 'utf8');
+
+      console.log(`  -> ${num}_${c.slug}.md (brief + article)`);
+    } catch (err) {
+      console.error(`  ERROR for ${c.slug}: ${err.message}`);
+    }
+  }
+
+  console.log(`\nDone. Generated ${valid.length} new content items in ${base}.`);
+  console.log('Nothing is deployed to the live site. Review the PR on GitHub before merging.');
 } catch (err) {
-  console.error('Gemini did not return valid JSON for keyword research:');
-  console.error(researchJson.slice(0, 2000));
-  console.error(err.message);
+  console.error('\nGenerating SEO content FAILED:');
+  console.error(err && err.stack ? err.stack : err);
   process.exit(1);
 }
-
-const valid = candidates
-  .map((c) => ({
-    ...c,
-    slug: safeSlug(c.slug || c.keyword),
-    cron: String(c.cron || '').trim(),
-  }))
-  .filter((c) => c.keyword && c.cron && validateCron(c.cron) && !taken.has(c.slug));
-
-console.log(`Candidates after validation: ${valid.map((c) => c.slug).join(', ') || 'none'}`);
-if (!valid.length) {
-  console.log('No new valid, low-competition keywords found this week. Nothing to generate.');
-  process.exit(0);
-}
-
-const date = new Date().toISOString().slice(0, 10);
-const base = path.join(OUTPUT_DIR, date);
-const briefsDir = path.join(base, '01_content_briefs');
-const articlesDir = path.join(base, '02_articles');
-const researchDir = path.join(base, '00_research');
-await mkdir(briefsDir, { recursive: true });
-await mkdir(articlesDir, { recursive: true });
-await mkdir(researchDir, { recursive: true });
-
-let researchDoc = `# Weekly Keyword Research — ${date}\n\n`;
-researchDoc += `| # | Keyword | Cron expression | Slug | Competition | Intent |\n|---|---------|-----------------|------|-------------|--------|\n`;
-valid.forEach((c, i) => {
-  researchDoc += `| ${i + 1} | "${c.keyword}" | \`${c.cron}\` | /cron/${c.slug} | ${c.competition || 'low'} | ${c.intent || ''} |\n`;
-});
-researchDoc += `\n## Rationale\n\n`;
-valid.forEach((c, i) => {
-  researchDoc += `### ${i + 1}. ${c.keyword}\n- **Why:** ${c.why || ''}\n- **Cron:** \`${c.cron}\`\n\n`;
-});
-await writeFile(path.join(researchDir, 'keyword_research.md'), researchDoc, 'utf8');
-console.log(`Wrote ${path.join(researchDir, 'keyword_research.md')}`);
-
-for (const [i, c] of valid.entries()) {
-  const num = String(i + 1).padStart(2, '0');
-
-  console.log(`Writing brief + article for: ${c.keyword}`);
-  try {
-    const briefRaw = await callGemini(
-      briefPrompt
-        .replaceAll('{keyword}', c.keyword)
-        .replaceAll('{cron}', c.cron)
-        .replaceAll('{slug}', c.slug)
-        .replaceAll('{competition}', c.competition)
-        .replaceAll('{why}', c.why),
-      `brief ${c.slug}`,
-    );
-    const briefText = stripFence(briefRaw);
-    if (c.intent) {
-      // ensure the brief includes intent even if the model trimmed the section
-    }
-    await writeFile(path.join(briefsDir, `${num}_${c.slug}.md`), briefText + '\n', 'utf8');
-
-    const articleRaw = await callGemini(
-      articlePrompt
-        .replaceAll('{keyword}', c.keyword)
-        .replaceAll('{cron}', c.cron)
-        .replaceAll('{slug}', c.slug)
-        .replaceAll('{titleKeyword}', c.keyword.replace(/^(cron (expression|job))\s+/i, '')),
-      `article ${c.slug}`,
-    );
-    const articleText = stripFence(articleRaw);
-    await writeFile(path.join(articlesDir, `${num}_${c.slug}.md`), articleText + '\n', 'utf8');
-
-    console.log(`  -> ${num}_${c.slug}.md (brief + article)`);
-  } catch (err) {
-    console.error(`  ERROR for ${c.slug}: ${err.message}`);
-  }
-}
-
-console.log(`\nDone. Generated ${valid.length} new content items in ${base}.`);
-console.log('Nothing is deployed to the live site. Review the PR on GitHub before merging.');
