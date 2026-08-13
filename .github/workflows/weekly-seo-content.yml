@@ -56,7 +56,7 @@ jobs:
           git checkout -B "$BRANCH" origin/main
           git add seo-weekly-content
           git commit -m "Add weekly SEO content (${DATE})"
-          git push -u origin "$BRANCH"
+          git push --force-with-lease -u origin "$BRANCH"
 
           {
             echo "## Automated weekly SEO content"
@@ -69,8 +69,14 @@ jobs:
             git ls-files -- 'seo-weekly-content/**' | sed 's/^/- /'
           } > /tmp/pr-body.md
 
-          gh pr create \
+          if gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "Weekly SEO content — ${DATE}" \
-            --body-file /tmp/pr-body.md
+            --body-file /tmp/pr-body.md; then
+            echo "PR created successfully."
+          else
+            echo "::warning::Could not auto-create the PR. Enable 'Allow GitHub Actions to create and approve pull requests' in repo Settings > Actions > General, then re-run. The branch is ready."
+            echo "Open this URL to create it manually:"
+            echo "https://github.com/${GITHUB_REPOSITORY}/pull/new/${BRANCH}"
+          fi
